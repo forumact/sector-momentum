@@ -1,4 +1,4 @@
-"""Builds docs/index.html for the Rs 1,00,000 model portfolio."""
+"""Builds docs/index.html for the model portfolio."""
 import html
 from pathlib import Path
 OUT = Path(__file__).parent / "docs/index.html"
@@ -42,6 +42,8 @@ def build(state, now=None):
         act = f'<section class="card"><div class="m">{mon(plan["month"])}: முதலீடு செய்ய வேண்டிய துறை</div><div class="big">{N[plan["winner"]]}</div><p class="m">விலை தேதி {day(plan["signal"]["asof"])}. அடுத்த வர்த்தக நாள் காலையில் மாற்றவும்.</p>'
         act += (f'<h3>🔴 விற்க</h3>{r(plan["sells"])}' if plan["sells"] else "") + (f'<h3>🟢 வாங்க</h3>{r(plan["buys"])}' if plan["buys"] else "")
         act += "" if plan["sells"] or plan["buys"] else "<p>✅ மாற்றம் தேவையில்லை.</p>"
+        zero = [s for s, q in plan["target"].items() if q == 0]
+        act += f'<p class="neg">⚠️ ஒரு பங்கின் விலையே ஒதுக்கீட்டை விட அதிகம், எனவே வாங்க முடியாது: {e(", ".join(zero))}</p>' if zero else ""
         act += "".join(f'<p class="neg">⚠️ {e(w)}</p>' for w in plan["signal"]["warnings"]) + "</section>"
     else:
         nd = S.next_date(now.date())
@@ -78,7 +80,7 @@ def build(state, now=None):
     bt = tbl(["முறை", "செலவுக்கு முன்", "செலவுக்குப் பின்", "பெரிய சரிவு"], [["Monthly + Gold", "₹23.8 லட்சம்", "₹14.1 லட்சம்", "-39%"], ["Monthly", "₹14.9 லட்சம்", "₹8.3 லட்சம்", "-64%"], ["Quarterly", "₹2.3 லட்சம்", "₹1.9 லட்சம்", "-76%"], ["Nifty 50 ETF", "₹2.7 லட்சம்", "–", "-36%"]])
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(f'''<!doctype html><html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sector Momentum</title><style>{CSS}</style></head><body><main>
-<h1>Sector Momentum + Gold</h1><p class="m">₹1,00,000 மாதிரி portfolio. ஒவ்வொரு வர்த்தக நாள் இரவும் தானாகப் புதுப்பிக்கப்படும்.</p>
+<h1>Sector Momentum + Gold</h1><p class="m">{rs(S.MODEL)} மாதிரி portfolio. ஒவ்வொரு வர்த்தக நாள் இரவும் தானாகப் புதுப்பிக்கப்படும்.</p>
 {act}{hold}{log}{prev}
 <h2>விதிகள்</h2><ol>
 <li>மாதத்தின் கடைசி வர்த்தக நாளில் Auto, Bank, FMCG, IT, Metal, Pharma, Gold ETF ஆகியவற்றின் ஒரு மாத வருமானத்தை ஒப்பிடு.</li>

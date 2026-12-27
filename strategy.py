@@ -1,7 +1,7 @@
 """Monthly sector momentum: rank 6 NSE sectors + gold, hold the top sector's 2 best stocks (or gold).
 
 Privacy: this repository, its page and its logs are public. The page follows a MODEL portfolio of
-Rs 1,00,000. The real amount (CAPITAL secret) is used only for the Telegram message.
+Rs 50,000 (MODEL below). An optional CAPITAL secret changes the amount for Telegram only.
 """
 import datetime as dt, html, json, math, os, sys, time, urllib.parse, urllib.request
 from pathlib import Path
@@ -127,7 +127,7 @@ def signal(month, today, get=fetch, final=True):
 #   fill    {date, open, close, mult}   opening prices on the first trading day after the signal
 #   mark    {date, price, mult}         latest closing prices, frozen at the month's end
 # mult corrects quantities for a split or bonus since the last fill.
-MODEL = 100000
+MODEL = 50000
 
 def fee(sym, amount, side):
     """Estimated Zerodha delivery charges."""

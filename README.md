@@ -4,14 +4,14 @@ On the last NSE trading day of each month this repository ranks six sectors and 
 
 ## One-time setup
 1. **Settings > Pages > Source:** GitHub Actions.
-2. **Settings > Secrets and variables > Actions > New repository secret**, three times:
+2. **Settings > Secrets and variables > Actions > New repository secret**, twice:
    - `TELEGRAM_BOT_TOKEN`: from @BotFather
    - `TELEGRAM_CHAT_ID`: your chat ID (send your bot a message first)
-   - `CAPITAL`: starting amount in rupees, for example `100000`
+   - Optional `CAPITAL`: a different starting amount for Telegram only
 3. **Actions > Monthly momentum > Run workflow > test** to receive a trial message.
 
 ## Good to know
-- The repository and page are public. The page follows a model portfolio of Rs 1,00,000. Your own `CAPITAL` is used only in Telegram.
+- The repository and page are public. The page follows a model portfolio of Rs 50,000 (`MODEL` in `strategy.py`). Telegram uses the same amount unless you add a `CAPITAL` secret.
 - `CAPITAL` is the starting amount. Don't change it later: every quantity is worked out from it.
 - Purchases are assumed at the first trading day's opening price, with estimated charges and no tax. Compare with your real holdings before trading.
 - Data comes from Yahoo Finance, which is unofficial and can fail. A failed month is retried until the 5th.
