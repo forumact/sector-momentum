@@ -228,6 +228,16 @@ def main():
     url = os.environ.get("PAGE_URL", "")
     if mode == "page":
         page.build(state); return
+    if mode == "check":
+        # Prices only: no Telegram and no change to the saved result.
+        m = pd.Period(now.date(), "M") - 1
+        names = [n + ".NS" for v in CFG["members"].values() for n in v]
+        px = fetch(names, m.start_time.date() - dt.timedelta(days=10))
+        print("no price:", [n for n in names if n not in px] or "none")
+        s = signal(m, now.date())
+        print(s["month"], s["asof"], s["winner"], {k: round(v * 100, 2) for k, v in s["rank"].items()})
+        print([(t["symbol"], round(t["ret"] * 100, 2)) for t in s["table"]], s["warnings"])
+        return
     if mode == "test":
         # Full trial on the last completed month. Sends Telegram, changes nothing.
         m = pd.Period(now.date(), "M") - 1

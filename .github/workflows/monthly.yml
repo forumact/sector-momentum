@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "test = send a trial Telegram message, run = normal check"
+        description: "test = trial Telegram message, check = prices only, run = normal"
         type: choice
-        options: [test, run]
+        options: [test, check, run]
         default: test
   push:
     branches: [main]
@@ -23,7 +23,6 @@ jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,7 +31,7 @@ jobs:
       - name: Calculate and notify
         run: python strategy.py "$MODE"
         env:
-          MODE: ${{ github.event_name == 'push' && 'page' || inputs.mode || 'run' }}
+          MODE: ${{ github.event_name == 'push' && 'check' || inputs.mode || 'run' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           CAPITAL: ${{ secrets.CAPITAL }}
@@ -46,5 +45,10 @@ jobs:
           git diff --cached --quiet || { git commit -m "Update monthly result" && git push; }
       - uses: actions/upload-pages-artifact@v3
         with: { path: docs }
+  deploy:
+    needs: run
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
