@@ -1,0 +1,50 @@
+name: Monthly momentum
+on:
+  schedule:
+    - cron: "17 14 25-31 * *"   # 19:47 IST, sends only on the last trading day
+    - cron: "17 16 25-31 * *"   # 21:47 IST, second try
+    - cron: "47 1 1-5 * *"      # 07:17 IST, backup before the market opens
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = send a trial Telegram message, run = normal check"
+        type: choice
+        options: [test, run]
+        default: test
+  push:
+    branches: [main]
+    paths: ["page.py", "strategy.py", "data/config.json", ".github/workflows/monthly.yml"]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: { group: momentum, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -q -r requirements.txt
+      - name: Calculate and notify
+        run: python strategy.py "$MODE"
+        env:
+          MODE: ${{ github.event_name == 'push' && 'page' || inputs.mode || 'run' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CAPITAL: ${{ secrets.CAPITAL }}
+          PAGE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+      - name: Save the result
+        run: |
+          python strategy.py page
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/state.json docs
+          git diff --cached --quiet || { git commit -m "Update monthly result" && git push; }
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: docs }
+      - id: deploy
+        uses: actions/deploy-pages@v4
