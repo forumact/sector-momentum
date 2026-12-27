@@ -1,13 +1,13 @@
 name: Monthly momentum
 on:
   schedule:
-    - cron: "17 14 25-31 * *"   # 19:47 IST, sends only on the last trading day
-    - cron: "17 16 25-31 * *"   # 21:47 IST, second try
+    - cron: "17 14 * * 1-5"     # 19:47 IST on weekdays: prices, profit, and the month-end result
+    - cron: "17 16 * * 1-5"     # 21:47 IST, second try
     - cron: "47 1 1-5 * *"      # 07:17 IST, backup before the market opens
   workflow_dispatch:
     inputs:
       mode:
-        description: "test = trial Telegram message, check = prices only, run = normal"
+        description: "test = trial Telegram message, check = check prices, run = normal"
         type: choice
         options: [test, check, run]
         default: test
@@ -38,7 +38,6 @@ jobs:
           PAGE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
       - name: Save the result
         run: |
-          python strategy.py page
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/state.json docs

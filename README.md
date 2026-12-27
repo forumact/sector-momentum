@@ -1,6 +1,6 @@
 # Sector Momentum + Gold
 
-On the last NSE trading day of each month this repository ranks six sectors and gold, picks the winner's two best stocks (or gold), sends the changes to Telegram and updates the GitHub page. It never places orders.
+On the last NSE trading day of each month this repository ranks six sectors and gold, picks the winner's two best stocks (or gold), sends the changes to Telegram and updates the GitHub page. Every weekday evening it also updates prices, holdings and profit. It never places orders.
 
 ## One-time setup
 1. **Settings > Pages > Source:** GitHub Actions.
@@ -11,8 +11,8 @@ On the last NSE trading day of each month this repository ranks six sectors and 
 3. **Actions > Monthly momentum > Run workflow > test** to receive a trial message.
 
 ## Good to know
-- The repository is public. Amounts and quantities are sent only to Telegram.
-- `CAPITAL` is the starting amount. Don't change it later: past quantities are worked out from it.
-- Quantities follow a model portfolio before charges and tax. Compare them with your real holdings before trading.
+- The repository and page are public. The page follows a model portfolio of Rs 1,00,000. Your own `CAPITAL` is used only in Telegram.
+- `CAPITAL` is the starting amount. Don't change it later: every quantity is worked out from it.
+- Purchases are assumed at the first trading day's opening price, with estimated charges and no tax. Compare with your real holdings before trading.
 - Data comes from Yahoo Finance, which is unofficial and can fail. A failed month is retried until the 5th.
 - Sector members and the NSE holiday list are in `data/config.json`. Review members after the index changes in March and September, and add holidays each December.
